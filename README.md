@@ -14,7 +14,7 @@
 在 Winc 中打开 **设置 → 插件 → 添加插件**，填入：
 
 ```
-https://gitee.com/QiLi1998/winc-bing-translate.git
+https://gitee.com/QiLi1998/winc_translation.git
 ```
 
 选择 `必应翻译（bing-translate）` 安装，启用并授权运行 `python3 scripts/bing_translate.py` 即可。

@@ -12,7 +12,7 @@
 在 Winc 中打开 **设置 → 插件 → 添加插件**，填入本仓库的 Git 地址：
 
 ```
-https://gitee.com/QiLi1998/winc-bing-translate.git
+https://gitee.com/QiLi1998/winc_translation.git
 ```
 
 选中 `bing-translate` 插件并安装，按提示启用并授权「运行 `python3 scripts/bing_translate.py`」。
