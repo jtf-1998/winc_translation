@@ -1,6 +1,6 @@
 {
   "plugin.name": "Bing Translate",
-  "plugin.description": "Right-click selected text to translate it to Chinese or English; the translation opens in a new document. Uses keyless MyMemory by default, or switch to Bing Translate (Azure Translator) with your own API key.",
+  "plugin.description": "Right-click selected text to translate it to Chinese or English: translations up to 200 characters open in a popup, longer ones open in a new document. Uses keyless MyMemory by default, or switch to Bing Translate (Azure Translator) with your own API key.",
   "command.toChinese": "Bing Translate: Translate to Chinese",
   "command.toEnglish": "Bing Translate: Translate to English",
   "menu.toChinese": "Translate to Chinese (Bing)",
@@ -20,5 +20,7 @@
   "setting.region.placeholder": "e.g. eastasia (leave empty for global)",
   "setting.endpoint.title": "Endpoint",
   "setting.endpoint.description": "Defaults to the global endpoint https://api.cognitive.microsofttranslator.com; for Azure China (21Vianet) use https://api.translator.azure.cn.",
-  "setting.endpoint.placeholder": "https://api.cognitive.microsofttranslator.com"
+  "setting.endpoint.placeholder": "https://api.cognitive.microsofttranslator.com",
+  "setting.popupLimit.title": "Max translation length for popup (characters)",
+  "setting.popupLimit.description": "Translations up to this length (default 200 characters) are shown in a popup; longer ones open in a new document tab. Set to 0 to always open in a new document."
 }

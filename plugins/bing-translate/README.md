@@ -5,7 +5,13 @@
 - **翻译为中文（必应）**
 - **翻译为英文（必应）**
 
-译文会输出到一个**新文档**（未命名标签页）中，长文本不会被截断，方便复制或继续编辑。
+## 输出方式（默认：200 字符内弹窗，超过输出到新文档）
+
+- 译文长度 **≤ 200 字符**：以弹窗显示译文。
+- 译文长度 **> 200 字符**：写入缓存文件并调用 Winc 命令行在新标签页（新文档）中打开，避免弹窗 4 KiB 截断导致长译文丢失开头。
+- 阈值可在 **设置 → 插件 → 必应翻译 → 弹窗显示的最大译文长度（字符）** 修改：默认 `200`；设为 `0` 表示总是输出到新文档；改大（如 `10000`）可让更多文本走弹窗。
+- 长译文缓存位于 `~/.cache/winc-bing-translate/translation-<时间>-<语言>.txt`，超过 7 天的旧文件会在下次保存时自动清理。
+- 如果系统找不到 `winc` 命令行（例如未安装命令行的 macOS），长译文会直接回退为弹窗输出全文。
 
 ## 翻译引擎
 
@@ -36,7 +42,7 @@ https://github.com/jtf-1998/winc_translation.git
 
 （Gitee 镜像：`https://gitee.com/QiLi1998/winc_translation.git`）
 
-选择 `bing-translate` 安装，启用并授权运行 `python3 scripts/bing_translate.py`。安装后默认即可使用 MyMemory 翻译，无需任何配置。
+选择 `bing-translate` 安装，启用并授权运行 `python3 scripts/bing_translate.py` 与 `winc`。安装后默认即可使用 MyMemory 翻译，无需任何配置。
 
 ## 运行要求
 

@@ -5,7 +5,7 @@
 ## 功能
 
 - 右键选中文本 → 「翻译为中文（必应）」/「翻译为英文（必应）」
-- 译文输出到新文档，长文本不会被弹窗截断
+- 默认译文 ≤ 200 字符在弹窗显示，超过 200 字符自动在新文档（新标签页）打开，阈值可在设置中修改（0 表示总是新文档）
 - 自动识别源语言；超过分段上限自动切分后逐段/批量翻译
 - 仅使用 Python 标准库 `urllib`，无需安装任何第三方依赖
 
@@ -24,7 +24,7 @@ https://github.com/jtf-1998/winc_translation.git
 
 （Gitee 镜像：`https://gitee.com/QiLi1998/winc_translation.git`）
 
-选择 `必应翻译（bing-translate）` 安装，启用并授权运行 `python3 scripts/bing_translate.py`。
+选择 `必应翻译（bing-translate）` 安装，启用并授权运行 `python3 scripts/bing_translate.py` 与 `winc`。
 
 ## 配置
 
@@ -33,6 +33,7 @@ https://github.com/jtf-1998/winc_translation.git
 | 设置项 | 适用范围 | 说明 |
 | --- | --- | --- |
 | 翻译引擎 | 全部 | `MyMemory（免费，无需密钥）`（默认）或 `必应翻译 / Azure Translator（需 API Key）` |
+| 弹窗显示的最大译文长度（字符） | 全部 | 默认 `200`：译文 ≤ 该值弹窗显示，超过则在新文档打开；`0` 表示总是新文档 |
 | MyMemory 联系邮箱（可选） | MyMemory | 作为 `de` 参数发送，用于提高每日免费额度 |
 | Azure Translator API Key | 必应翻译 | 必填；Azure 门户 Translator 资源「密钥和终结点」中的 KEY 1/KEY 2，保存在系统凭据存储中 |
 | 资源区域（Region） | 必应翻译 | 如 `eastasia`；Global 资源留空 |

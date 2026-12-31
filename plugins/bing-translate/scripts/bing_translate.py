@@ -5,6 +5,7 @@
 
 通过环境变量读取配置（由 Winc 插件设置传入）：
   TRANSLATE_ENGINE           翻译引擎：mymemory（默认，免密钥）或 azure（必应翻译官方 API，需密钥）
+  POPUP_LIMIT                译文不超过该字符数时弹窗显示（默认 200）；超过则在新文档打开；0 表示总是新文档
   MYMEMORY_EMAIL             MyMemory 可选联系邮箱（提高每日免费额度）
   AZURE_TRANSLATOR_KEY       Azure Translator 订阅密钥（引擎为 azure 时必填）
   AZURE_TRANSLATOR_REGION    资源区域，例如 eastasia；全局资源可留空
@@ -15,6 +16,8 @@ import sys
 import json
 import time
 import html
+import shutil
+import subprocess
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -26,7 +29,9 @@ MAX_BATCH_ITEMS = 100      # Azure 单次请求段数上限（官方上限 1000�
 MYMEMORY_CHUNK = 480       # MyMemory 单次查询上限 500 字符，留出余量
 MYMEMORY_ENDPOINT = "https://api.mymemory.translated.net/get"
 DEFAULT_ENDPOINT = "https://api.cognitive.microsofttranslator.com"
+DEFAULT_POPUP_LIMIT = 200
 ENGINES = ("mymemory", "azure")
+CACHE_DIR = os.path.expanduser("~/.cache/winc-bing-translate")
 
 
 def log(msg):
@@ -228,6 +233,48 @@ def azure_translate(text, target, key, region, endpoint):
     return "".join(results)
 
 
+def _cleanup_old_files(max_age_sec=7 * 86400):
+    try:
+        now = time.time()
+        for name in os.listdir(CACHE_DIR):
+            if not name.startswith("translation-"):
+                continue
+            fp = os.path.join(CACHE_DIR, name)
+            if os.path.isfile(fp) and now - os.path.getmtime(fp) > max_age_sec:
+                os.remove(fp)
+    except Exception:
+        pass
+
+
+def open_in_new_document(text, target):
+    """把长译文写入缓存文件并调用 Winc 命令行在新标签页打开；返回 (是否成功, 文件路径)。"""
+    os.makedirs(CACHE_DIR, exist_ok=True)
+    _cleanup_old_files()
+    suffix = "zh" if target == "zh-Hans" else "en"
+    base = os.path.join(CACHE_DIR, "translation-%s-%s" % (time.strftime("%Y%m%d-%H%M%S"), suffix))
+    path, n = base + ".txt", 2
+    while os.path.exists(path):
+        path = "%s-%d.txt" % (base, n)
+        n += 1
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+    winc = shutil.which("winc")
+    if not winc and os.path.exists("/usr/bin/winc"):
+        winc = "/usr/bin/winc"
+    if not winc:
+        log("winc CLI not found; cannot open new document")
+        return False, path
+    try:
+        r = subprocess.run([winc, path], stdin=subprocess.DEVNULL,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
+        if r.returncode == 0:
+            return True, path
+        log("winc CLI exited with %s" % r.returncode)
+    except Exception as e:
+        log("winc CLI failed: %s" % e)
+    return False, path
+
+
 def main():
     target = sys.argv[1] if len(sys.argv) > 1 else "zh-Hans"
     if target not in TARGETS:
@@ -250,6 +297,14 @@ def main():
               "Azure 门户创建 Translator 资源（有免费层 F0）后，可在「密钥和终结点」复制 Key 与区域。")
         return
 
+    limit_raw = (os.environ.get("POPUP_LIMIT") or "").strip()
+    try:
+        popup_limit = int(limit_raw) if limit_raw != "" else DEFAULT_POPUP_LIMIT
+    except ValueError:
+        popup_limit = DEFAULT_POPUP_LIMIT
+    if popup_limit < 0:
+        popup_limit = 0
+
     text = sys.stdin.read()
     if not text.strip():
         print("没有选中任何文本。")
@@ -264,7 +319,22 @@ def main():
         log("translate failed: %s" % e)
         print("翻译失败：%s" % e)
         return
-    print(result)
+
+    if popup_limit > 0 and len(result) <= popup_limit:
+        print(result)
+        return
+
+    ok, path = open_in_new_document(result, target)
+    if ok:
+        if popup_limit > 0:
+            print("译文共 %d 字符，超过弹窗显示上限（%d 字符），已在新文档中打开。\n%s"
+                  % (len(result), popup_limit, path))
+        else:
+            print("弹窗显示已关闭（上限为 0），译文已在新文档中打开。\n%s" % path)
+    else:
+        # 无法调用 Winc 命令行时退回直接输出全文
+        print("译文共 %d 字符，超过弹窗显示上限（%d 字符），且未能调用 winc 命令打开新文档，以下为译文：\n\n%s"
+              % (len(result), popup_limit, result))
 
 
 if __name__ == "__main__":

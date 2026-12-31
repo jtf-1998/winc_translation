@@ -1,6 +1,6 @@
 {
   "plugin.name": "必应翻译",
-  "plugin.description": "选中文本后右键翻译为中文或英文，译文输出到新文档。默认使用免密钥的 MyMemory，也可切换为必应翻译（Azure Translator，需填写自己的 API Key）。",
+  "plugin.description": "选中文本后右键翻译为中文或英文：译文在 200 字符以内以弹窗显示，超过则打开新文档。默认使用免密钥的 MyMemory，也可切换为必应翻译（Azure Translator，需填写自己的 API Key）。",
   "command.toChinese": "必应翻译：翻译为中文",
   "command.toEnglish": "必应翻译：翻译为英文",
   "menu.toChinese": "翻译为中文（必应）",
@@ -20,5 +20,7 @@
   "setting.region.placeholder": "例如 eastasia（全局资源留空）",
   "setting.endpoint.title": "终结点（Endpoint）",
   "setting.endpoint.description": "默认使用全球终结点 https://api.cognitive.microsofttranslator.com；世纪互联运营的 Azure 中国区请填 https://api.translator.azure.cn。",
-  "setting.endpoint.placeholder": "https://api.cognitive.microsofttranslator.com"
+  "setting.endpoint.placeholder": "https://api.cognitive.microsofttranslator.com",
+  "setting.popupLimit.title": "弹窗显示的最大译文长度（字符）",
+  "setting.popupLimit.description": "译文长度不超过该值时以弹窗显示（默认 200 字符）；超过则输出到新文档（新标签页）。设为 0 表示总是输出到新文档。"
 }

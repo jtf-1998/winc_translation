@@ -5,16 +5,27 @@
   "id": "qili1998.bing-translate",
   "name": "%plugin.name%",
   "description": "%plugin.description%",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "license": "MIT",
   "winc": ">=0.4.0",
-  "categories": ["tools"],
-  "platforms": ["linux", "macos"],
+  "categories": [
+    "tools"
+  ],
+  "platforms": [
+    "linux",
+    "macos"
+  ],
   "permissions": [
     {
       "kind": "process",
       "command": "python3",
-      "args": ["${plugin:dir}/scripts/bing_translate.py"]
+      "args": [
+        "${plugin:dir}/scripts/bing_translate.py"
+      ]
+    },
+    {
+      "kind": "process",
+      "command": "winc"
     }
   ],
   "contributes": {
@@ -24,12 +35,25 @@
         "title": "%setting.engine.title%",
         "description": "%setting.engine.description%",
         "type": "choice",
-        "options": ["mymemory", "azure"],
+        "options": [
+          "mymemory",
+          "azure"
+        ],
         "optionLabels": [
           "%setting.engine.mymemory%",
           "%setting.engine.azure%"
         ],
         "default": "mymemory"
+      },
+      {
+        "key": "popupLimit",
+        "title": "%setting.popupLimit.title%",
+        "description": "%setting.popupLimit.description%",
+        "type": "number",
+        "default": 200,
+        "min": 0,
+        "max": 100000,
+        "integer": true
       },
       {
         "key": "email",
@@ -38,7 +62,11 @@
         "type": "string",
         "default": "",
         "placeholder": "%setting.email.placeholder%",
-        "when": { "settings": { "engine": "mymemory" } }
+        "when": {
+          "settings": {
+            "engine": "mymemory"
+          }
+        }
       },
       {
         "key": "apiKey",
@@ -46,7 +74,11 @@
         "description": "%setting.apiKey.description%",
         "type": "secret",
         "placeholder": "%setting.apiKey.placeholder%",
-        "when": { "settings": { "engine": "azure" } }
+        "when": {
+          "settings": {
+            "engine": "azure"
+          }
+        }
       },
       {
         "key": "region",
@@ -55,7 +87,11 @@
         "type": "string",
         "default": "",
         "placeholder": "%setting.region.placeholder%",
-        "when": { "settings": { "engine": "azure" } }
+        "when": {
+          "settings": {
+            "engine": "azure"
+          }
+        }
       },
       {
         "key": "endpoint",
@@ -64,7 +100,11 @@
         "type": "string",
         "default": "https://api.cognitive.microsofttranslator.com",
         "placeholder": "https://api.cognitive.microsofttranslator.com",
-        "when": { "settings": { "engine": "azure" } }
+        "when": {
+          "settings": {
+            "engine": "azure"
+          }
+        }
       }
     ],
     "commands": [
@@ -72,52 +112,70 @@
         "id": "to-chinese",
         "title": "%command.toChinese%",
         "command": "python3",
-        "args": ["${plugin:dir}/scripts/bing_translate.py", "zh-Hans"],
+        "args": [
+          "${plugin:dir}/scripts/bing_translate.py",
+          "zh-Hans"
+        ],
         "env": {
           "TRANSLATE_ENGINE": "${setting:engine}",
           "MYMEMORY_EMAIL": "${setting:email}",
           "AZURE_TRANSLATOR_KEY": "${setting:apiKey}",
           "AZURE_TRANSLATOR_REGION": "${setting:region}",
-          "AZURE_TRANSLATOR_ENDPOINT": "${setting:endpoint}"
+          "AZURE_TRANSLATOR_ENDPOINT": "${setting:endpoint}",
+          "POPUP_LIMIT": "${setting:popupLimit}"
         },
         "shell": false,
         "in": "background",
         "stdin": "selection",
-        "output": "newDocument",
+        "output": "popup",
         "save": "none",
-        "platforms": ["linux", "macos"]
+        "platforms": [
+          "linux",
+          "macos"
+        ]
       },
       {
         "id": "to-english",
         "title": "%command.toEnglish%",
         "command": "python3",
-        "args": ["${plugin:dir}/scripts/bing_translate.py", "en"],
+        "args": [
+          "${plugin:dir}/scripts/bing_translate.py",
+          "en"
+        ],
         "env": {
           "TRANSLATE_ENGINE": "${setting:engine}",
           "MYMEMORY_EMAIL": "${setting:email}",
           "AZURE_TRANSLATOR_KEY": "${setting:apiKey}",
           "AZURE_TRANSLATOR_REGION": "${setting:region}",
-          "AZURE_TRANSLATOR_ENDPOINT": "${setting:endpoint}"
+          "AZURE_TRANSLATOR_ENDPOINT": "${setting:endpoint}",
+          "POPUP_LIMIT": "${setting:popupLimit}"
         },
         "shell": false,
         "in": "background",
         "stdin": "selection",
-        "output": "newDocument",
+        "output": "popup",
         "save": "none",
-        "platforms": ["linux", "macos"]
+        "platforms": [
+          "linux",
+          "macos"
+        ]
       }
     ],
     "menus": [
       {
         "command": "to-chinese",
-        "where": ["selection"],
+        "where": [
+          "selection"
+        ],
         "title": "%menu.toChinese%",
         "icon": "winc:globe",
         "position": "start"
       },
       {
         "command": "to-english",
-        "where": ["selection"],
+        "where": [
+          "selection"
+        ],
         "title": "%menu.toEnglish%",
         "icon": "winc:globe",
         "position": "start"
