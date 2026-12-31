@@ -1,0 +1,64 @@
+{
+  "$schema": "https://winc.si/schema/plugin.schema.json",
+  "manifestVersion": 1,
+  "type": "declarative",
+  "id": "qili1998.bing-translate",
+  "name": "%plugin.name%",
+  "description": "%plugin.description%",
+  "version": "0.1.0",
+  "license": "MIT",
+  "winc": ">=0.4.0",
+  "categories": ["tools"],
+  "platforms": ["linux", "macos"],
+  "permissions": [
+    {
+      "kind": "process",
+      "command": "python3",
+      "args": ["${plugin:dir}/scripts/bing_translate.py"]
+    }
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "id": "to-chinese",
+        "title": "%command.toChinese%",
+        "command": "python3",
+        "args": ["${plugin:dir}/scripts/bing_translate.py", "zh-Hans"],
+        "shell": false,
+        "in": "background",
+        "stdin": "selection",
+        "output": "popup",
+        "save": "none",
+        "platforms": ["linux", "macos"]
+      },
+      {
+        "id": "to-english",
+        "title": "%command.toEnglish%",
+        "command": "python3",
+        "args": ["${plugin:dir}/scripts/bing_translate.py", "en"],
+        "shell": false,
+        "in": "background",
+        "stdin": "selection",
+        "output": "popup",
+        "save": "none",
+        "platforms": ["linux", "macos"]
+      }
+    ],
+    "menus": [
+      {
+        "command": "to-chinese",
+        "where": ["selection"],
+        "title": "%menu.toChinese%",
+        "icon": "winc:globe",
+        "position": "start"
+      },
+      {
+        "command": "to-english",
+        "where": ["selection"],
+        "title": "%menu.toEnglish%",
+        "icon": "winc:globe",
+        "position": "start"
+      }
+    ]
+  }
+}

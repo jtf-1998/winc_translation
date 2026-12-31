@@ -1,0 +1,8 @@
+{
+  "plugin.name": "必应翻译",
+  "plugin.description": "选中文本后右键，使用必应翻译为中文或英文。",
+  "command.toChinese": "必应翻译：翻译为中文",
+  "command.toEnglish": "必应翻译：翻译为英文",
+  "menu.toChinese": "翻译为中文（必应）",
+  "menu.toEnglish": "翻译为英文（必应）"
+}

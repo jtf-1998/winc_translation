@@ -1,0 +1,8 @@
+{
+  "plugin.name": "Bing Translate",
+  "plugin.description": "Right-click selected text to translate it to Chinese or English with Bing Translate.",
+  "command.toChinese": "Bing Translate: Translate to Chinese",
+  "command.toEnglish": "Bing Translate: Translate to English",
+  "menu.toChinese": "Translate to Chinese (Bing)",
+  "menu.toEnglish": "Translate to English (Bing)"
+}
