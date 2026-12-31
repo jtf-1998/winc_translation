@@ -112,7 +112,7 @@ def mymemory_translate_chunk(chunk, target, email):
         params["de"] = email
     url = MYMEMORY_ENDPOINT + "?" + urllib.parse.urlencode(params)
     req = urllib.request.Request(url, headers={
-        "User-Agent": "winc-bing-translate/0.1.2",
+        "User-Agent": "winc-bing-translate/0.1.4",
         "Accept": "application/json",
     })
     try:
@@ -181,7 +181,7 @@ def translate_batch(batch, target, key, region, endpoint):
         "Content-Type": "application/json; charset=UTF-8",
         "Accept": "application/json",
         "Ocp-Apim-Subscription-Key": key,
-        "User-Agent": "winc-bing-translate/0.1.2",
+        "User-Agent": "winc-bing-translate/0.1.4",
     }
     if region:
         headers["Ocp-Apim-Subscription-Region"] = region

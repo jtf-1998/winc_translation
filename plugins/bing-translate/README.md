@@ -1,9 +1,9 @@
-# 必应翻译（Winc 插件）
+# 文本翻译（Winc 插件）
 
 在 Winc 编辑器中选中文本后右键，菜单顶部会出现：
 
-- **翻译为中文（必应）**
-- **翻译为英文（必应）**
+- **翻译为中文**
+- **翻译为英文**
 
 ## 输出方式（默认：200 字符内弹窗，超过输出到新文档）
 
@@ -42,7 +42,7 @@ https://github.com/jtf-1998/winc_translation.git
 
 （Gitee 镜像：`https://gitee.com/QiLi1998/winc_translation.git`）
 
-选择 `bing-translate` 安装，启用并授权运行 `python3 scripts/bing_translate.py` 与 `winc`。安装后默认即可使用 MyMemory 翻译，无需任何配置。
+选择 `文本翻译（bing-translate）` 安装，启用并授权运行 `python3 scripts/bing_translate.py` 与 `winc`。安装后默认即可使用 MyMemory 翻译，无需任何配置。
 
 ## 运行要求
 

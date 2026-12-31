@@ -1,10 +1,10 @@
-# Winc 必应翻译插件
+# Winc 文本翻译插件
 
 为 [Winc](https://winc.si) 编辑器提供划词翻译：选中文本后右键，即可翻译为中文或英文，译文输出到新文档。
 
 ## 功能
 
-- 右键选中文本 → 「翻译为中文（必应）」/「翻译为英文（必应）」
+- 右键选中文本 → 「翻译为中文」/「翻译为英文」
 - 默认译文 ≤ 200 字符在弹窗显示，超过 200 字符自动在新文档（新标签页）打开，阈值可在设置中修改（0 表示总是新文档）
 - 自动识别源语言；超过分段上限自动切分后逐段/批量翻译
 - 仅使用 Python 标准库 `urllib`，无需安装任何第三方依赖
@@ -24,7 +24,7 @@ https://github.com/jtf-1998/winc_translation.git
 
 （Gitee 镜像：`https://gitee.com/QiLi1998/winc_translation.git`）
 
-选择 `必应翻译（bing-translate）` 安装，启用并授权运行 `python3 scripts/bing_translate.py` 与 `winc`。
+选择 `文本翻译（bing-translate）` 安装，启用并授权运行 `python3 scripts/bing_translate.py` 与 `winc`。
 
 ## 配置
 

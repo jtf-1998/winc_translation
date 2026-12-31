@@ -5,7 +5,7 @@
   "id": "qili1998.bing-translate",
   "name": "%plugin.name%",
   "description": "%plugin.description%",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "license": "MIT",
   "winc": ">=0.4.0",
   "categories": [
