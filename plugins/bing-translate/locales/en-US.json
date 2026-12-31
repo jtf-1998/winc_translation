@@ -1,8 +1,17 @@
 {
   "plugin.name": "Bing Translate",
-  "plugin.description": "Right-click selected text to translate it to Chinese or English with Bing Translate.",
+  "plugin.description": "Right-click selected text to translate it to Chinese or English with the official Azure Translator API (bring your own API key). The translation opens in a new document.",
   "command.toChinese": "Bing Translate: Translate to Chinese",
   "command.toEnglish": "Bing Translate: Translate to English",
   "menu.toChinese": "Translate to Chinese (Bing)",
-  "menu.toEnglish": "Translate to English (Bing)"
+  "menu.toEnglish": "Translate to English (Bing)",
+  "setting.apiKey.title": "Azure Translator API Key",
+  "setting.apiKey.description": "Create a Translator resource in the Azure portal and copy KEY 1 or KEY 2 from Keys and Endpoint. The key is stored in the system credential store.",
+  "setting.apiKey.placeholder": "Paste your Azure Translator subscription key",
+  "setting.region.title": "Resource region",
+  "setting.region.description": "The resource region/location, such as eastasia or southeastasia. Leave empty for a Global resource; a mismatched region causes 401.",
+  "setting.region.placeholder": "e.g. eastasia (leave empty for global)",
+  "setting.endpoint.title": "Endpoint",
+  "setting.endpoint.description": "Defaults to the global endpoint https://api.cognitive.microsofttranslator.com; for Azure China (21Vianet) use https://api.translator.azure.cn.",
+  "setting.endpoint.placeholder": "https://api.cognitive.microsofttranslator.com"
 }

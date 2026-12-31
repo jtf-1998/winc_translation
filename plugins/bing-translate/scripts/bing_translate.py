@@ -1,108 +1,31 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Winc 必应翻译插件脚本：从标准输入读取选中文本，调用必应翻译后输出译文。
+"""Winc 必应翻译插件脚本：从标准输入读取选中文本，调用官方 Azure Translator API
+（原 Bing Translator）翻译后输出译文。仅使用 Python 标准库。
 
-首次运行会在 ~/.local/share/winc-translate/venv 创建独立 Python 环境并安装
-curl_cffi（用于模拟浏览器指纹访问必应翻译接口）。
+通过环境变量读取配置（由 Winc 插件设置传入）：
+  AZURE_TRANSLATOR_KEY       Azure Translator 订阅密钥（必填）
+  AZURE_TRANSLATOR_REGION    资源区域，例如 eastasia；全局资源可留空
+  AZURE_TRANSLATOR_ENDPOINT  终结点，默认 https://api.cognitive.microsofttranslator.com
 """
 import os
 import re
 import sys
-import time
 import json
-import shutil
-import hashlib
-import subprocess
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
 
 TARGETS = {"zh-Hans": "中文", "en": "英文"}
-MAX_CHUNK = 900
-UA_VERSION = "143.0.3650.66"
-DATA_DIR = os.path.expanduser("~/.local/share/winc-translate")
-VENV_DIR = os.path.join(DATA_DIR, "venv")
-VENV_PY = os.path.join(VENV_DIR, "bin", "python")
-LOGFILE = os.path.join(DATA_DIR, "runtime.log")
+MAX_CHUNK = 900          # 单段字符上限
+MAX_BATCH_CHARS = 40000  # 单次请求总字符上限（Azure 单请求上限 50000）
+MAX_BATCH_ITEMS = 100    # 单次请求段数上限（Azure 上限 1000）
+DEFAULT_ENDPOINT = "https://api.cognitive.microsofttranslator.com"
 
 
 def log(msg):
     print(msg, file=sys.stderr)
-    try:
-        os.makedirs(DATA_DIR, exist_ok=True)
-        with open(LOGFILE, "a", encoding="utf-8") as f:
-            f.write(time.strftime("[%Y-%m-%d %H:%M:%S] ") + msg + "\n")
-    except Exception:
-        pass
-
-
-def _has_curl_cffi():
-    try:
-        import curl_cffi  # noqa: F401
-        return True
-    except Exception:
-        return False
-
-
-def _venv_has_curl_cffi():
-    if not os.path.exists(VENV_PY):
-        return False
-    try:
-        r = subprocess.run([VENV_PY, "-c", "import curl_cffi"],
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30)
-        return r.returncode == 0
-    except Exception:
-        return False
-
-
-def _run(cmd, timeout=600):
-    log("run: " + " ".join(cmd))
-    r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                       timeout=timeout)
-    out = r.stdout.decode("utf-8", "replace")
-    if out.strip():
-        log(out[-2000:])
-    if r.returncode != 0:
-        raise RuntimeError("命令失败(%s): %s\n%s" % (r.returncode, " ".join(cmd), out[-500:]))
-
-
-def bootstrap_runtime():
-    """创建独立 venv 并安装 curl_cffi，返回可用的 venv python 路径。"""
-    os.makedirs(DATA_DIR, exist_ok=True)
-    if _venv_has_curl_cffi():
-        return VENV_PY
-    if os.path.isdir(VENV_DIR) and not os.path.exists(VENV_PY):
-        shutil.rmtree(VENV_DIR, ignore_errors=True)
-
-    uv = shutil.which("uv")
-    if not os.path.exists(VENV_PY):
-        if uv:
-            _run([uv, "venv", VENV_DIR])
-        else:
-            py = shutil.which("python3") or sys.executable
-            _run([py, "-m", "venv", VENV_DIR])
-
-    if uv:
-        _run([uv, "pip", "install", "--python", VENV_PY, "curl_cffi"])
-    else:
-        _run([VENV_PY, "-m", "pip", "install", "--quiet", "curl_cffi"])
-
-    if not _venv_has_curl_cffi():
-        raise RuntimeError("依赖安装完成但仍无法导入 curl_cffi")
-    return VENV_PY
-
-
-def ensure_runtime():
-    """如果当前解释器没有 curl_cffi，则切换到 venv 解释器重新执行自身。"""
-    if _has_curl_cffi():
-        return
-    vpy = bootstrap_runtime()
-    if os.path.realpath(sys.executable) != os.path.realpath(vpy):
-        os.execv(vpy, [vpy, os.path.abspath(__file__)] + sys.argv[1:])
-
-
-def sec_ms_gec():
-    ticks = int((time.time() + 11644473600) * 10_000_000)
-    ticks -= ticks % 3_000_000_000
-    s = "%d6A5AA1D4EAFF4E9FB37E23D68491D6F4" % ticks
-    return hashlib.sha256(s.encode()).hexdigest().upper()
 
 
 def split_text(text, limit=MAX_CHUNK):
@@ -129,68 +52,64 @@ def split_text(text, limit=MAX_CHUNK):
     return [c for c in chunks if c]
 
 
-def fetch_auth(session):
-    for host in ("https://cn.bing.com", "https://www.bing.com"):
-        try:
-            r = session.get(host + "/translator", timeout=20)
-            if r.status_code != 200:
-                continue
-            html = r.text
-            ig = re.search(r'IG:"([A-Fa-f0-9]+)"', html)
-            iid = re.search(r'data-iid="([^"]+)"', html)
-            abuse = re.search(
-                r'params_AbusePreventionHelper\s*=\s*\[\s*(\d+)\s*,\s*"([^"]+)"\s*,\s*(\d+)\s*\]',
-                html)
-            if ig and iid and abuse:
-                return {"host": host, "ig": ig.group(1), "iid": iid.group(1),
-                        "key": abuse.group(1), "token": abuse.group(2)}
-        except Exception as e:
-            log("fetch page failed on %s: %s" % (host, e))
-    return None
+def make_batches(chunks):
+    batches, cur, cur_len = [], [], 0
+    for c in chunks:
+        if cur and (cur_len + len(c) > MAX_BATCH_CHARS or len(cur) >= MAX_BATCH_ITEMS):
+            batches.append(cur)
+            cur, cur_len = [], 0
+        cur.append(c)
+        cur_len += len(c)
+    if cur:
+        batches.append(cur)
+    return batches
 
 
-def bing_translate(text, target):
-    from curl_cffi import requests
-    session = requests.Session(impersonate="chrome131")
-    auth = fetch_auth(session)
-    if not auth:
-        raise RuntimeError("无法获取必应翻译页面凭据，请检查网络连接")
-
-    def call(chunk, auth):
-        headers = {
-            "Referer": auth["host"] + "/translator",
-            "Origin": auth["host"],
-            "sec-ms-gec": sec_ms_gec(),
-            "sec-ms-gec-version": "1-" + UA_VERSION,
-            "Accept-Encoding": "identity",
-        }
-        data = {
-            "fromLang": "auto-detect", "to": target, "text": chunk,
-            "token": auth["token"], "key": auth["key"],
-        }
-        url = ("%s/ttranslatev3?isVertical=1&IG=%s&IID=%s&SFX=4"
-               % (auth["host"], auth["ig"], auth["iid"]))
-        res = session.post(url, data=data, headers=headers, timeout=25)
-        if res.status_code != 200:
-            raise RuntimeError("HTTP %s" % res.status_code)
-        payload = res.json()
-        # 业务错误包在 HTTP 200 里：205=token 过期，400=文本超长/语言码非法
-        if isinstance(payload, dict) and payload.get("statusCode") not in (None, 200):
-            raise RuntimeError("必应返回错误 %s" % payload.get("statusCode"))
-        return payload[0]["translations"][0]["text"]
-
+def translate_batch(batch, target, key, region, endpoint):
+    url = endpoint.rstrip("/") + "/translate?" + urllib.parse.urlencode(
+        {"api-version": "3.0", "to": target})
+    body = json.dumps([{"Text": t} for t in batch], ensure_ascii=False).encode("utf-8")
+    headers = {
+        "Content-Type": "application/json; charset=UTF-8",
+        "Accept": "application/json",
+        "Ocp-Apim-Subscription-Key": key,
+        "User-Agent": "winc-bing-translate/0.1.1",
+    }
+    if region:
+        headers["Ocp-Apim-Subscription-Region"] = region
+    req = urllib.request.Request(url, data=body, headers=headers, method="POST")
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        payload = json.loads(resp.read().decode("utf-8"))
+    if not isinstance(payload, list) or len(payload) != len(batch):
+        raise RuntimeError("翻译接口返回格式异常")
     out = []
-    for chunk in split_text(text):
+    for item in payload:
         try:
-            out.append(call(chunk, auth))
-        except Exception as e:
-            log("retry auth after error: %s" % e)
-            auth = fetch_auth(session)
-            if not auth:
-                raise RuntimeError("重新获取必应翻译凭据失败")
-            out.append(call(chunk, auth))
-        time.sleep(0.15)
+            out.append(item["translations"][0]["text"])
+        except Exception:
+            raise RuntimeError("翻译接口返回内容缺少译文")
     return "".join(out)
+
+
+def describe_http_error(e):
+    detail = ""
+    try:
+        raw = e.read().decode("utf-8", "replace")
+        try:
+            j = json.loads(raw)
+            err = j.get("error") or {}
+            detail = "：%s %s" % (err.get("code", ""), err.get("message", ""))
+        except Exception:
+            detail = "：" + raw[:200]
+    except Exception:
+        pass
+    if e.code in (401, 403):
+        return "Azure 翻译密钥无效或无权限（HTTP %s）%s\n请在 设置 → 插件 → 必应翻译 检查 API Key 与区域(Region)是否正确。" % (e.code, detail)
+    if e.code == 404:
+        return "翻译终结点或区域不正确（HTTP 404）%s\n请检查 Endpoint 与 Region 设置。" % detail
+    if e.code == 429:
+        return "已超出 Azure 翻译配额或请求过于频繁（HTTP 429）%s\n请稍后重试或检查免费层额度。" % detail
+    return "翻译服务返回错误（HTTP %s）%s" % (e.code, detail)
 
 
 def main():
@@ -198,22 +117,42 @@ def main():
     if target not in TARGETS:
         print("不支持的目标语言: %s" % target)
         return
+    key = (os.environ.get("AZURE_TRANSLATOR_KEY") or "").strip()
+    region = (os.environ.get("AZURE_TRANSLATOR_REGION") or "").strip()
+    endpoint = (os.environ.get("AZURE_TRANSLATOR_ENDPOINT") or "").strip() or DEFAULT_ENDPOINT
+    if not key:
+        print("尚未配置 Azure 翻译密钥。\n\n"
+              "请在 Winc 中打开：设置 → 插件 → 必应翻译，填写 Azure Translator 的 API Key\n"
+              "（可选填写 Region 资源区域，如 eastasia；使用自定义终结点时可填 Endpoint）。\n\n"
+              "首次使用可在 Azure 门户创建 Translator 资源（有免费层 F0），"
+              "然后复制「密钥和终结点」中的 Key 与区域。\n"
+              "详见插件 README。")
+        return
+    text = sys.stdin.read()
+    if not text.strip():
+        print("没有选中任何文本。")
+        return
+    text = text.strip()
+    chunks = split_text(text)
+    results = []
     try:
-        ensure_runtime()
-        text = sys.stdin.read()
-        if not text.strip():
-            print("没有选中任何文本。")
-            return
-        result = bing_translate(text.strip(), target)
-        print(result)
+        for batch in make_batches(chunks):
+            results.append(translate_batch(batch, target, key, region, endpoint))
+            if len(chunks) > 1:
+                time.sleep(0.1)
+    except urllib.error.HTTPError as e:
+        log("translate failed: HTTP %s" % e.code)
+        print(describe_http_error(e))
+        return
+    except urllib.error.URLError as e:
+        log("translate failed: URLError %s" % e.reason)
+        print("翻译失败：无法连接翻译服务（%s）。\n请检查网络连接或 Endpoint 设置。" % e.reason)
+        return
     except Exception as e:
         log("translate failed: %s" % e)
-        if not _has_curl_cffi():
-            print("翻译不可用：首次使用需要联网安装依赖（curl_cffi）失败。\n"
-                  "请确认系统已安装 uv 或 python3-venv，并且网络可以访问 PyPI，然后重试。\n"
-                  "详情：%s" % e)
-        else:
-            print("翻译失败：%s\n请检查网络连接后重试。" % e)
+        print("翻译失败：%s" % e)
+        return
+    print("".join(results))
 
 
 if __name__ == "__main__":

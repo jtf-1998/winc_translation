@@ -5,7 +5,7 @@
   "id": "qili1998.bing-translate",
   "name": "%plugin.name%",
   "description": "%plugin.description%",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "winc": ">=0.4.0",
   "categories": ["tools"],
@@ -18,16 +18,46 @@
     }
   ],
   "contributes": {
+    "settings": [
+      {
+        "key": "apiKey",
+        "title": "%setting.apiKey.title%",
+        "description": "%setting.apiKey.description%",
+        "type": "secret",
+        "placeholder": "%setting.apiKey.placeholder%"
+      },
+      {
+        "key": "region",
+        "title": "%setting.region.title%",
+        "description": "%setting.region.description%",
+        "type": "string",
+        "default": "",
+        "placeholder": "%setting.region.placeholder%"
+      },
+      {
+        "key": "endpoint",
+        "title": "%setting.endpoint.title%",
+        "description": "%setting.endpoint.description%",
+        "type": "string",
+        "default": "https://api.cognitive.microsofttranslator.com",
+        "placeholder": "https://api.cognitive.microsofttranslator.com"
+      }
+    ],
     "commands": [
       {
         "id": "to-chinese",
         "title": "%command.toChinese%",
         "command": "python3",
         "args": ["${plugin:dir}/scripts/bing_translate.py", "zh-Hans"],
+        "env": {
+          "AZURE_TRANSLATOR_KEY": "${setting:apiKey}",
+          "AZURE_TRANSLATOR_REGION": "${setting:region}",
+          "AZURE_TRANSLATOR_ENDPOINT": "${setting:endpoint}"
+        },
         "shell": false,
         "in": "background",
         "stdin": "selection",
-        "output": "popup",
+        "output": "newDocument",
         "save": "none",
         "platforms": ["linux", "macos"]
       },
@@ -36,10 +66,15 @@
         "title": "%command.toEnglish%",
         "command": "python3",
         "args": ["${plugin:dir}/scripts/bing_translate.py", "en"],
+        "env": {
+          "AZURE_TRANSLATOR_KEY": "${setting:apiKey}",
+          "AZURE_TRANSLATOR_REGION": "${setting:region}",
+          "AZURE_TRANSLATOR_ENDPOINT": "${setting:endpoint}"
+        },
         "shell": false,
         "in": "background",
         "stdin": "selection",
-        "output": "popup",
+        "output": "newDocument",
         "save": "none",
         "platforms": ["linux", "macos"]
       }

@@ -1,8 +1,17 @@
 {
   "plugin.name": "必应翻译",
-  "plugin.description": "选中文本后右键，使用必应翻译为中文或英文。",
+  "plugin.description": "选中文本后右键，使用官方 Azure Translator API 翻译为中文或英文（需填写自己的 API Key），译文输出到新文档。",
   "command.toChinese": "必应翻译：翻译为中文",
   "command.toEnglish": "必应翻译：翻译为英文",
   "menu.toChinese": "翻译为中文（必应）",
-  "menu.toEnglish": "翻译为英文（必应）"
+  "menu.toEnglish": "翻译为英文（必应）",
+  "setting.apiKey.title": "Azure Translator API Key",
+  "setting.apiKey.description": "在 Azure 门户创建 Translator 资源后，从「密钥和终结点」复制 KEY 1 或 KEY 2。密钥保存在系统凭据存储中。",
+  "setting.apiKey.placeholder": "粘贴 Azure Translator 订阅密钥",
+  "setting.region.title": "资源区域（Region）",
+  "setting.region.description": "资源的区域/位置，例如 eastasia、southeastasia。全局（Global）资源可留空；区域不匹配会导致 401。",
+  "setting.region.placeholder": "例如 eastasia（全局资源留空）",
+  "setting.endpoint.title": "终结点（Endpoint）",
+  "setting.endpoint.description": "默认使用全球终结点 https://api.cognitive.microsofttranslator.com；世纪互联运营的 Azure 中国区请填 https://api.translator.azure.cn。",
+  "setting.endpoint.placeholder": "https://api.cognitive.microsofttranslator.com"
 }
