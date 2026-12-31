@@ -5,9 +5,26 @@
 - **翻译为中文（必应）**
 - **翻译为英文（必应）**
 
-译文会输出到一个**新文档**（未命名标签页）中，长文本不会被截断，方便复制或继续编辑。支持自动识别源语言；超过 900 字符自动分段并合并为一次批量请求翻译。
+译文会输出到一个**新文档**（未命名标签页）中，长文本不会被截断，方便复制或继续编辑。
 
-翻译调用**官方 Azure Translator API（原 Bing Translator）**，需要填写你自己的 Azure 订阅密钥。
+## 翻译引擎
+
+在 **设置 → 插件 → 必应翻译 → 翻译引擎** 中选择：
+
+| 引擎 | 是否需要密钥 | 说明 |
+| --- | --- | --- |
+| **MyMemory（默认）** | 不需要 | 免费公开接口 `api.mymemory.translated.net`，开箱即用。单次查询上限 500 字符（插件自动按 480 字符分段）；匿名按 IP 每天约 1000 词额度，填写联系邮箱后约 5000 词/天。译文来自翻译记忆库 + 机器翻译，适合日常/技术短句。 |
+| **必应翻译 / Azure Translator** | **必须填写 API Key** | 官方 Azure Translator API（原 Bing Translator），质量更稳定。首次使用需到 [Azure 门户](https://portal.azure.com) 创建 Translator 资源（有免费层 F0，每月 200 万字符），并在插件设置中填写 API Key（可选 Region、Endpoint）。选择此引擎但未填密钥时不会翻译，会在新文档中提示先配置密钥。 |
+
+### MyMemory 设置（引擎为 MyMemory 时显示）
+
+- **MyMemory 联系邮箱（可选）**：填写后作为 `de` 参数发送给 MyMemory，用于把每日免费额度从约 1000 词提高到约 5000 词；留空则不发送。
+
+### 必应翻译设置（引擎为 Azure 时才显示）
+
+- **Azure Translator API Key**（`secret` 类型，保存在系统凭据存储中，必填）
+- **资源区域（Region）**：如 `eastasia`，Global 资源留空（区域不匹配会返回 401）
+- **终结点（Endpoint）**：默认 `https://api.cognitive.microsofttranslator.com`；Azure 中国区（世纪互联）填 `https://api.translator.azure.cn`
 
 ## 安装
 
@@ -19,26 +36,15 @@ https://github.com/jtf-1998/winc_translation.git
 
 （Gitee 镜像：`https://gitee.com/QiLi1998/winc_translation.git`）
 
-选择 `bing-translate` 安装，启用并授权运行 `python3 scripts/bing_translate.py`。
-
-## 配置（必填）
-
-1. 在 [Azure 门户](https://portal.azure.com) 创建 **Translator** 资源（有免费层 F0，每月 200 万字符）。
-2. 在资源的「密钥和终结点」页面复制 **KEY 1**（或 KEY 2）和 **区域/位置**（如 `eastasia`；全球资源可留空）。
-3. 在 Winc 中打开 **设置 → 插件 → 必应翻译**，填写：
-   - **Azure Translator API Key**：粘贴订阅密钥（`secret` 类型，保存在系统凭据存储中）
-   - **资源区域（Region）**：如 `eastasia`；Global 资源留空（区域不匹配会返回 401）
-   - **终结点（Endpoint）**：默认 `https://api.cognitive.microsofttranslator.com`；Azure 中国区（世纪互联）填 `https://api.translator.azure.cn`
-
-未配置密钥时，执行翻译会在新文档中提示如何配置。
+选择 `bing-translate` 安装，启用并授权运行 `python3 scripts/bing_translate.py`。安装后默认即可使用 MyMemory 翻译，无需任何配置。
 
 ## 运行要求
 
 - Linux 或 macOS，`PATH` 中有 `python3`（仅使用 Python 标准库 `urllib`，**不需要安装任何第三方依赖**）
-- 能访问所配置的 Azure 翻译终结点；翻译会产生 Azure 翻译配额消耗
+- 能访问 `api.mymemory.translated.net`（或所配置的 Azure 翻译终结点）
 
 ## 说明
 
-- 选中文本会发送到你配置的 Azure Translator 终结点；请勿用于涉密内容。
-- 插件不记录、不上传密钥以外的其他信息。
+- 选中文本会发送到所选引擎的服务器（MyMemory 或你配置的 Azure 终结点），请勿用于涉密内容。
+- 插件不记录翻译内容；Azure 密钥保存在系统凭据存储中。
 - 许可证：MIT

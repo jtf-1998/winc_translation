@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2
+
+- 新增翻译引擎设置：默认使用免密钥的 MyMemory；可切换为必应翻译（官方 Azure Translator API），切换后必须填写自己的 API Key，否则给出配置提示而不翻译。
+- MyMemory 引擎：自动判断源语言，按 480 字符分段（接口单次上限 500 字符），支持填写联系邮箱提高每日额度。
+- 必应翻译引擎：保留官方 Azure Translator API、API Key（secret）/Region/Endpoint 设置，仅选择该引擎时显示这些设置项。
+
 ## 0.1.1
 
 - 改用官方 Azure Translator API（原 Bing Translator），由用户在插件设置中填写自己的 API Key、Region 与 Endpoint。

@@ -5,7 +5,7 @@
   "id": "qili1998.bing-translate",
   "name": "%plugin.name%",
   "description": "%plugin.description%",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "license": "MIT",
   "winc": ">=0.4.0",
   "categories": ["tools"],
@@ -20,11 +20,33 @@
   "contributes": {
     "settings": [
       {
+        "key": "engine",
+        "title": "%setting.engine.title%",
+        "description": "%setting.engine.description%",
+        "type": "choice",
+        "options": ["mymemory", "azure"],
+        "optionLabels": [
+          "%setting.engine.mymemory%",
+          "%setting.engine.azure%"
+        ],
+        "default": "mymemory"
+      },
+      {
+        "key": "email",
+        "title": "%setting.email.title%",
+        "description": "%setting.email.description%",
+        "type": "string",
+        "default": "",
+        "placeholder": "%setting.email.placeholder%",
+        "when": { "settings": { "engine": "mymemory" } }
+      },
+      {
         "key": "apiKey",
         "title": "%setting.apiKey.title%",
         "description": "%setting.apiKey.description%",
         "type": "secret",
-        "placeholder": "%setting.apiKey.placeholder%"
+        "placeholder": "%setting.apiKey.placeholder%",
+        "when": { "settings": { "engine": "azure" } }
       },
       {
         "key": "region",
@@ -32,7 +54,8 @@
         "description": "%setting.region.description%",
         "type": "string",
         "default": "",
-        "placeholder": "%setting.region.placeholder%"
+        "placeholder": "%setting.region.placeholder%",
+        "when": { "settings": { "engine": "azure" } }
       },
       {
         "key": "endpoint",
@@ -40,7 +63,8 @@
         "description": "%setting.endpoint.description%",
         "type": "string",
         "default": "https://api.cognitive.microsofttranslator.com",
-        "placeholder": "https://api.cognitive.microsofttranslator.com"
+        "placeholder": "https://api.cognitive.microsofttranslator.com",
+        "when": { "settings": { "engine": "azure" } }
       }
     ],
     "commands": [
@@ -50,6 +74,8 @@
         "command": "python3",
         "args": ["${plugin:dir}/scripts/bing_translate.py", "zh-Hans"],
         "env": {
+          "TRANSLATE_ENGINE": "${setting:engine}",
+          "MYMEMORY_EMAIL": "${setting:email}",
           "AZURE_TRANSLATOR_KEY": "${setting:apiKey}",
           "AZURE_TRANSLATOR_REGION": "${setting:region}",
           "AZURE_TRANSLATOR_ENDPOINT": "${setting:endpoint}"
@@ -67,6 +93,8 @@
         "command": "python3",
         "args": ["${plugin:dir}/scripts/bing_translate.py", "en"],
         "env": {
+          "TRANSLATE_ENGINE": "${setting:engine}",
+          "MYMEMORY_EMAIL": "${setting:email}",
           "AZURE_TRANSLATOR_KEY": "${setting:apiKey}",
           "AZURE_TRANSLATOR_REGION": "${setting:region}",
           "AZURE_TRANSLATOR_ENDPOINT": "${setting:endpoint}"
