@@ -2,10 +2,10 @@
   "$schema": "https://winc.si/schema/plugin.schema.json",
   "manifestVersion": 1,
   "type": "declarative",
-  "id": "qili1998.bing-translate",
+  "id": "qili1998.text-translate",
   "name": "%plugin.name%",
   "description": "%plugin.description%",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "license": "MIT",
   "winc": ">=0.4.0",
   "categories": [
@@ -20,7 +20,7 @@
       "kind": "process",
       "command": "python3",
       "args": [
-        "${plugin:dir}/scripts/bing_translate.py"
+        "${plugin:dir}/scripts/translate.py"
       ]
     },
     {
@@ -113,7 +113,7 @@
         "title": "%command.toChinese%",
         "command": "python3",
         "args": [
-          "${plugin:dir}/scripts/bing_translate.py",
+          "${plugin:dir}/scripts/translate.py",
           "zh-Hans"
         ],
         "env": {
@@ -139,7 +139,7 @@
         "title": "%command.toEnglish%",
         "command": "python3",
         "args": [
-          "${plugin:dir}/scripts/bing_translate.py",
+          "${plugin:dir}/scripts/translate.py",
           "en"
         ],
         "env": {
