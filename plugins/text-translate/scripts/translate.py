@@ -4,7 +4,7 @@
 仅使用 Python 标准库。
 
 通过环境变量读取配置（由 Winc 插件设置传入）：
-  TRANSLATE_ENGINE           翻译引擎：mymemory（默认，免密钥）或 azure（Azure Translator 官方 API，需密钥）
+  TRANSLATE_ENGINE           翻译引擎：mymemory（默认，免密钥）或 azure（必应翻译 / Azure Translator 官方 API，需密钥）
   POPUP_LIMIT                译文不超过该字符数时弹窗显示（默认 200）；超过则在新文档打开；0 表示总是新文档
   MYMEMORY_EMAIL             MyMemory 可选联系邮箱（提高每日免费额度）
   AZURE_TRANSLATOR_KEY       Azure Translator 订阅密钥（引擎为 azure 时必填）
@@ -127,7 +127,7 @@ def mymemory_translate_chunk(chunk, target, email):
         if e.code in (403, 429):
             raise RuntimeError(
                 "MyMemory 免费接口暂时不可用（HTTP %s，可能超出每日额度或请求过于频繁）：%s\n"
-                "可在插件设置填写联系邮箱提高额度，或在 设置 → 插件 → 文本翻译 切换为 Azure Translator"
+                "可在插件设置填写联系邮箱提高额度，或在 设置 → 插件 → 文本翻译 切换为必应翻译（Azure Translator）"
                 "（需填写自己的 Azure API 密钥）。" % (e.code, body.strip()))
         raise RuntimeError("MyMemory 返回错误（HTTP %s）：%s" % (e.code, body.strip()))
     try:
@@ -158,7 +158,7 @@ def mymemory_translate(text, target, email):
 
 
 # ---------------------------------------------------------------------------
-# Azure Translator：官方翻译 API（需用户自己的密钥）
+# 必应翻译（Azure Translator）：微软官方翻译 API（需用户自己的密钥）
 # ---------------------------------------------------------------------------
 def make_batches(chunks):
     batches, cur, cur_len = [], [], 0
@@ -218,16 +218,16 @@ def azure_translate(text, target, key, region, endpoint):
             except Exception:
                 pass
             if e.code in (401, 403):
-                raise RuntimeError("Azure Translator 密钥无效或无权限（HTTP %s）%s\n"
+                raise RuntimeError("必应翻译（Azure Translator）密钥无效或无权限（HTTP %s）%s\n"
                                    "请在 设置 → 插件 → 文本翻译 检查 API Key 与区域(Region)是否正确。"
                                    % (e.code, detail))
             if e.code == 404:
-                raise RuntimeError("Azure Translator 终结点或区域不正确（HTTP 404）%s\n请检查 Endpoint 与 Region 设置。" % detail)
+                raise RuntimeError("必应翻译（Azure Translator）终结点或区域不正确（HTTP 404）%s\n请检查 Endpoint 与 Region 设置。" % detail)
             if e.code == 429:
                 raise RuntimeError("已超出 Azure 翻译配额或请求过于频繁（HTTP 429）%s\n请稍后重试或检查免费层额度。" % detail)
-            raise RuntimeError("Azure Translator 服务返回错误（HTTP %s）%s" % (e.code, detail))
+            raise RuntimeError("必应翻译（Azure Translator）服务返回错误（HTTP %s）%s" % (e.code, detail))
         except urllib.error.URLError as e:
-            raise RuntimeError("无法连接 Azure Translator 服务（%s）。\n请检查网络连接或 Endpoint 设置。" % e.reason)
+            raise RuntimeError("无法连接必应翻译（Azure Translator）服务（%s）。\n请检查网络连接或 Endpoint 设置。" % e.reason)
         if i < len(batches) - 1:
             time.sleep(0.1)
     return "".join(results)
@@ -290,7 +290,7 @@ def main():
     endpoint = (os.environ.get("AZURE_TRANSLATOR_ENDPOINT") or "").strip() or DEFAULT_ENDPOINT
 
     if engine == "azure" and not key:
-        print("当前翻译引擎为「Azure Translator」，但尚未填写 API 密钥。\n\n"
+        print("当前翻译引擎为「必应翻译（Azure Translator）」，但尚未填写 API 密钥。\n\n"
               "请打开 Winc 的 设置 → 插件 → 文本翻译，填写 Azure Translator 的「API Key」\n"
               "（可选填写资源区域 Region，如 eastasia；使用自定义终结点时可填 Endpoint），\n"
               "或将翻译引擎改回「MyMemory（免密钥）」后重试。\n\n"

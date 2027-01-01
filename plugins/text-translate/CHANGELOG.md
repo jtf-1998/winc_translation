@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.6
+
+- 翻译引擎设置中恢复「必应翻译（Azure Translator，需 API Key）」的显示名称与说明，便于用户辨认该引擎；插件名称、命令与右键菜单仍保持中性名称「文本翻译」/「翻译为中文」「翻译为英文」。
+
 ## 0.1.5
 
 - 全面去除非中性的服务标识：插件 id 改为 `qili1998.text-translate`，插件目录改为 `plugins/text-translate`，脚本改为 `scripts/translate.py`，缓存目录改为 `~/.cache/winc-text-translate`；文档与文案统一使用「文本翻译」/「Azure Translator」。

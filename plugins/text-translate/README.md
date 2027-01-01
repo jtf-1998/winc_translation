@@ -20,13 +20,13 @@
 | 引擎 | 是否需要密钥 | 说明 |
 | --- | --- | --- |
 | **MyMemory（默认）** | 不需要 | 免费公开接口 `api.mymemory.translated.net`，开箱即用。单次查询上限 500 字符（插件自动按 480 字符分段）；匿名按 IP 每天约 1000 词额度，填写联系邮箱后约 5000 词/天。译文来自翻译记忆库 + 机器翻译，适合日常/技术短句。 |
-| **Azure Translator** | **必须填写 API Key** | 官方 Azure Translator API，质量更稳定。首次使用需到 [Azure 门户](https://portal.azure.com) 创建 Translator 资源（有免费层 F0，每月 200 万字符），并在插件设置中填写 API Key（可选 Region、Endpoint）。选择此引擎但未填密钥时不会翻译，会在新文档/提示中说明先配置密钥。 |
+| **必应翻译（Azure Translator）** | **必须填写 API Key** | 微软官方 Azure Translator API，质量更稳定。首次使用需到 [Azure 门户](https://portal.azure.com) 创建 Translator 资源（有免费层 F0，每月 200 万字符），并在插件设置中填写 API Key（可选 Region、Endpoint）。选择此引擎但未填密钥时不会翻译，会在新文档/提示中说明先配置密钥。 |
 
 ### MyMemory 设置（引擎为 MyMemory 时显示）
 
 - **MyMemory 联系邮箱（可选）**：填写后作为 `de` 参数发送给 MyMemory，用于把每日免费额度从约 1000 词提高到约 5000 词；留空则不发送。
 
-### Azure Translator 设置（引擎为 Azure 时才显示）
+### 必应翻译（Azure Translator）设置（引擎选必应翻译时才显示）
 
 - **Azure Translator API Key**（`secret` 类型，保存在系统凭据存储中，必填）
 - **资源区域（Region）**：如 `eastasia`，Global 资源留空（区域不匹配会返回 401）
